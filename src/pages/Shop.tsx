@@ -54,6 +54,24 @@ export default function Shop() {
         </div>
       </div>
 
+      {/* Hero banner — generic, non-branded medicine photo.
+          The source photo is a small generation preview, so it's shown sharp
+          at its native size inside a card, over a softly blurred, darkened
+          copy of itself filling the full width behind it. */}
+      <section className="relative isolate flex h-56 items-center justify-center overflow-hidden sm:h-72">
+        <img
+          src="/images/shop/hero.png"
+          alt=""
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full scale-110 object-cover blur-2xl brightness-[0.55]"
+        />
+        <img
+          src="/images/shop/hero.png"
+          alt="Assorted medicine — tablets, capsules, and bottles"
+          className="relative h-32 w-auto rounded-2xl object-cover shadow-2xl ring-4 ring-white/10 sm:h-44"
+        />
+      </section>
+
       {/* Category grid */}
       <section className="py-24 sm:py-32">
         <div className="mx-auto max-w-7xl px-5 sm:px-8">
@@ -62,18 +80,27 @@ export default function Shop() {
             title="Shop by Category"
             desc="Jump to a category to see what's available."
           />
-          <div className="mt-12 grid border-l border-t border-ink-200 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {stockCategories.map((cat) => {
               const Icon = iconMap[cat.icon] || Pill;
               return (
                 <a
                   key={cat.id}
                   href={`#${cat.id}`}
-                  className="group flex items-center gap-4 border-b border-r border-ink-200 bg-white p-5 transition-colors duration-300 hover:bg-brand-50/40"
+                  className="group overflow-hidden rounded-2xl border border-ink-200 bg-white transition-shadow duration-300 hover:shadow-lg"
                 >
-                  <Icon className="h-5 w-5 shrink-0 text-brand-600" strokeWidth={1.75} />
-                  <p className="flex-1 font-semibold text-ink-900">{cat.label}</p>
-                  <ArrowRight className="h-4 w-4 shrink-0 text-ink-300 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-brand-600" />
+                  <div className="h-32 w-full overflow-hidden bg-ink-50">
+                    <img
+                      src={cat.image}
+                      alt={cat.label}
+                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                    />
+                  </div>
+                  <div className="flex items-center gap-3 p-4">
+                    <Icon className="h-4 w-4 shrink-0 text-brand-600" strokeWidth={1.75} />
+                    <p className="flex-1 font-semibold text-ink-900">{cat.label}</p>
+                    <ArrowRight className="h-4 w-4 shrink-0 text-ink-300 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-brand-600" />
+                  </div>
                 </a>
               );
             })}
@@ -92,6 +119,11 @@ export default function Shop() {
               return (
                 <div key={cat.id} id={cat.id} className="scroll-mt-28">
                   <div className="flex items-center gap-3">
+                    <img
+                      src={cat.image}
+                      alt=""
+                      className="h-10 w-10 shrink-0 rounded-lg object-cover"
+                    />
                     <Icon className="h-5 w-5 text-brand-600" strokeWidth={1.75} />
                     <h3 className="font-display text-xl font-bold text-ink-900">{cat.label}</h3>
                   </div>
