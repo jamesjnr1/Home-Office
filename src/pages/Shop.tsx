@@ -10,11 +10,10 @@ import {
   Droplets,
   Phone,
   Info,
-  ArrowRight,
 } from 'lucide-react';
 import PageHero from '@/components/PageHero';
 import SectionHeading from '@/components/SectionHeading';
-import { stockCategories, products } from '@/data/products';
+import { stockCategories } from '@/data/products';
 import { business } from '@/data/business';
 
 const iconMap: Record<string, ComponentType<{ className?: string; strokeWidth?: string | number }>> = {
@@ -80,89 +79,27 @@ export default function Shop() {
           <SectionHeading
             eyebrow="Categories"
             title="Shop by Category"
-            desc="Jump to a category to see what's available."
+            desc="A guide to what you'll find on our shelves."
           />
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {stockCategories.map((cat) => {
               const Icon = iconMap[cat.icon] || Pill;
               return (
-                <a
+                <div
                   key={cat.id}
-                  href={`#${cat.id}`}
-                  className="group overflow-hidden rounded-2xl border border-ink-200 bg-white transition-shadow duration-300 hover:shadow-lg"
+                  className="overflow-hidden rounded-2xl border border-ink-200 bg-white"
                 >
                   <div className="h-32 w-full overflow-hidden bg-ink-50">
                     <img
                       src={cat.image}
                       alt={cat.label}
-                      className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                      className="h-full w-full object-cover"
                     />
                   </div>
                   <div className="flex items-center gap-3 p-4">
                     <Icon className="h-4 w-4 shrink-0 text-brand-600" strokeWidth={1.75} />
                     <p className="flex-1 font-semibold text-ink-900">{cat.label}</p>
-                    <ArrowRight className="h-4 w-4 shrink-0 text-ink-300 transition-transform duration-300 group-hover:translate-x-1 group-hover:text-brand-600" />
                   </div>
-                </a>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* Products by category */}
-      <section className="bg-ink-50 py-24 sm:py-32">
-        <div className="mx-auto max-w-7xl px-5 sm:px-8">
-          <SectionHeading eyebrow="Full Range" title="Products by Category" />
-          <div className="mt-14 space-y-16">
-            {stockCategories.map((cat) => {
-              const Icon = iconMap[cat.icon] || Pill;
-              const items = products.filter((p) => p.category === cat.id);
-              return (
-                <div key={cat.id} id={cat.id} className="scroll-mt-28">
-                  <div className="flex items-center gap-3">
-                    <img
-                      src={cat.image}
-                      alt=""
-                      className="h-10 w-10 shrink-0 rounded-lg object-cover"
-                    />
-                    <Icon className="h-5 w-5 text-brand-600" strokeWidth={1.75} />
-                    <h3 className="font-display text-xl font-bold text-ink-900">{cat.label}</h3>
-                  </div>
-
-                  {items.length > 0 ? (
-                    <div className="mt-6 grid grid-cols-2 border-l border-t border-ink-200 sm:grid-cols-3 lg:grid-cols-4">
-                      {items.map((p) => (
-                        <div key={p.name} className="flex flex-col border-b border-r border-ink-200 bg-white">
-                          {p.image && (
-                            <div className="flex aspect-square items-center justify-center bg-white p-4 sm:p-6">
-                              <img
-                                src={p.image}
-                                alt={p.name}
-                                loading="lazy"
-                                className="max-h-full max-w-full object-contain"
-                              />
-                            </div>
-                          )}
-                          <div className="flex flex-1 flex-col border-t border-ink-100 p-4 sm:p-5">
-                            <p className="font-semibold leading-snug text-ink-900">{p.name}</p>
-                            {p.detail && <p className="mt-1 text-sm leading-snug text-ink-500">{p.detail}</p>}
-                            <p className="mt-auto pt-3 text-sm font-semibold text-brand-600">
-                              {p.price || 'Ask in store for price'}
-                            </p>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <div className="mt-6 rounded-2xl border border-dashed border-ink-200 bg-white/60 p-6">
-                      <p className="text-sm text-ink-500">
-                        Individual items and pricing for this category are
-                        being added. Ask our pharmacy team in store for
-                        what&rsquo;s currently available.
-                      </p>
-                    </div>
-                  )}
                 </div>
               );
             })}
