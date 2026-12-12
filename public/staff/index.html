@@ -80,14 +80,19 @@ header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdro
 
 main.wrap{padding-top:24px;padding-bottom:80px}
 
-/* ---------- Toolbar ---------- */
-.toolbar{background:#fff;border:1px solid var(--line);border-radius:20px;padding:18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.toolbar h2{font-size:17px;flex:1 1 auto;min-width:160px}
-.toolbar .count{color:var(--mute);font-weight:500;font-size:13px}
-.search{flex:1 1 220px;position:relative;min-width:180px}
-.search svg.lucide{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute)}
-.search input{border-radius:12px;padding-left:40px}
-.toolbar-actions{display:flex;gap:8px;flex-wrap:wrap}
+/* ---------- Hero ---------- */
+.hero{background:linear-gradient(135deg,var(--navy) 0%,var(--blue-dark) 55%,var(--blue) 100%);color:#fff}
+.hero .wrap{padding-top:22px;padding-bottom:24px}
+.hero h1{font-size:24px;font-weight:800}
+.hero p{margin:4px 0 16px;color:rgba(255,255,255,.88);font-size:14px}
+.hero-actions{display:flex;gap:10px;flex-wrap:wrap}
+.hero .add{background:#fff;color:var(--blue-dark);padding:13px 22px;font-size:15px}
+.hero .add:hover{background:var(--tint)}
+.search{flex:1;min-width:220px;position:relative}
+.search svg.lucide{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:rgba(255,255,255,.85)}
+.search input{border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.14);color:#fff;border-radius:999px;padding:12px 16px 12px 44px}
+.search input::placeholder{color:rgba(255,255,255,.75)}
+.search input:focus{background:rgba(255,255,255,.22);border-color:rgba(255,255,255,.6);box-shadow:none}
 
 /* ---------- Directory list ---------- */
 .people{margin-top:16px;background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden}
@@ -177,14 +182,18 @@ details .inner{display:grid;gap:14px}
     </div>
   </header>
 
-  <main class="wrap">
-    <div class="toolbar">
-      <h2>Customers <span class="count" id="count"></span></h2>
-      <label class="search"><i data-lucide="search"></i><input id="q" type="search" placeholder="Search name, phone, address…" aria-label="Search customers"></label>
-      <div class="toolbar-actions">
-        <button class="primary" id="addBtn"><i data-lucide="user-plus"></i>Add customer</button>
+  <section class="hero">
+    <div class="wrap">
+      <h1 id="greet">Good day</h1>
+      <p id="summary">&nbsp;</p>
+      <div class="hero-actions">
+        <button class="add" id="addBtn"><i data-lucide="user-plus"></i>Add customer</button>
+        <label class="search"><i data-lucide="search"></i><input id="q" type="search" placeholder="Search name, phone, address…" aria-label="Search customers"></label>
       </div>
     </div>
+  </section>
+
+  <main class="wrap">
     <div id="list"></div>
   </main>
 </div>
@@ -316,7 +325,11 @@ $('#gateForm').onsubmit = e => {
 
 /* ---------- Main render ---------- */
 function render() {
-  $('#count').textContent = db.length ? `(${db.length})` : '';
+  const h = new Date().getHours();
+  $('#greet').textContent = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  $('#summary').textContent = db.length
+    ? `${db.length} customer${db.length > 1 ? 's' : ''} in your directory.`
+    : 'Add a customer after they visit, and find them here anytime.';
   const q = $('#q').value.trim().toLowerCase(), qd = q.replace(/\D/g, '');
   let rows = db;
   if (q) {
@@ -445,6 +458,9 @@ $('#exportBtn').onclick = () => {
   a.download = 'pharmacy-customers-' + new Date().toISOString().slice(0, 10) + '.csv'; document.body.appendChild(a); a.click(); a.remove();
   toast('Spreadsheet downloaded', 'download');
 };
+
+// Refresh the greeting if the page is left open overnight
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#appView').classList.contains('hidden')) render(); });
 
 (() => {
   icons();
