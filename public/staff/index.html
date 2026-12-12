@@ -78,6 +78,11 @@ header{position:sticky;top:0;z-index:10;background:rgba(255,255,255,.92);backdro
 .happ small{display:block;font-family:Poppins,sans-serif;font-weight:400;font-size:12px;color:var(--mute)}
 @media(max-width:520px){.hlogo{height:40px}.hdiv{display:none}}
 
+.netstatus{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--mute);padding:6px 10px;border-radius:99px;background:var(--bg)}
+.netstatus .dot{width:7px;height:7px;border-radius:50%;background:#22C55E;flex:none}
+.netstatus.offline{color:#92400E;background:#FFFBEB}
+.netstatus.offline .dot{background:#F59E0B}
+
 main.wrap{padding-top:24px;padding-bottom:80px}
 
 /* ---------- Hero ---------- */
@@ -178,6 +183,7 @@ details .inner{display:grid;gap:14px}
       <img class="hlogo" src="/logo-lockup.png" alt="Home-Office Pharmacy &amp; Clinic">
       <div class="hdiv"></div>
       <div class="happ">Customer Directory<small>Staff only</small></div>
+      <span class="netstatus" id="netStatus"><span class="dot"></span><span id="netText">Online</span></span>
       <button class="iconbtn" id="exportBtn" aria-label="Download as spreadsheet" title="Download as spreadsheet"><i data-lucide="download"></i></button>
     </div>
   </header>
@@ -247,33 +253,136 @@ const TABLE = 'pharmacy_followup_customers';
 const STAFF_CODE = '2400';
 const GATE_KEY = 'hop_staff_gate_ok';
 
+/* =====================================================================
+   OFFLINE-FIRST DATA LAYER
+   ---------------------------------------------------------------------
+   Every change is written to localStorage immediately (so the app works
+   fully offline) and queued for Supabase. The queue is flushed whenever
+   the browser reports it's back online, on a timer, and right after
+   every change — each entry retried until it succeeds. A customer
+   created offline gets a temporary "local-…" id, swapped for the real
+   one once that create reaches the server.
+   ===================================================================== */
+const LS_CACHE = 'hop_dir_cache_v1';
+const LS_QUEUE = 'hop_dir_queue_v1';
+const isLocalId = (id) => String(id).startsWith('local-');
+
+function loadCache() { try { return JSON.parse(localStorage.getItem(LS_CACHE)) || []; } catch { return []; } }
+function saveCache(list) { try { localStorage.setItem(LS_CACHE, JSON.stringify(list)); } catch {} }
+function loadQueue() { try { return JSON.parse(localStorage.getItem(LS_QUEUE)) || []; } catch { return []; } }
+function saveQueue(q) { try { localStorage.setItem(LS_QUEUE, JSON.stringify(q)); } catch {} }
+function queueCount() { return loadQueue().length; }
+
 const api = (() => {
   const base = `${SUPABASE_URL}/rest/v1/${TABLE}`;
   const headers = (extra) => ({ apikey: SUPABASE_ANON_KEY, Authorization: `Bearer ${SUPABASE_ANON_KEY}`, 'Content-Type': 'application/json', ...extra });
+  const makeLocalId = () => 'local-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 
-  async function req(path, opts = {}) {
-    const res = await fetch(base + path, { ...opts, headers: headers(opts.headers) });
-    if (!res.ok) {
-      const body = await res.text().catch(() => '');
-      throw new Error('Could not reach the server. Please check your connection and try again.' + (body ? '' : ''));
+  async function req(path, opts = {}, timeoutMs = 8000) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+    try {
+      const res = await fetch(base + path, { ...opts, headers: headers(opts.headers), signal: ctrl.signal });
+      if (!res.ok) throw new Error('server_error_' + res.status);
+      return res.status === 204 ? null : res.json();
+    } finally {
+      clearTimeout(timer);
     }
-    return res.status === 204 ? null : res.json();
   }
 
   return {
-    async listCustomers() {
-      return req('?select=*&order=name.asc');
+    loadLocal() { return loadCache(); },
+
+    /** Pulls the latest from the server and replaces the local cache. Throws if unreachable. */
+    async refresh() {
+      const rows = await req('?select=*&order=name.asc');
+      saveCache(rows);
+      return rows;
     },
+
+    /** Always succeeds locally; returns {row, synced}. */
     async createCustomer(data) {
-      const rows = await req('', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify([data]) });
-      return rows[0];
+      const cache = loadCache();
+      try {
+        const rows = await req('', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify([data]) });
+        const row = rows[0];
+        cache.push(row); saveCache(cache);
+        return { row, synced: true };
+      } catch {
+        const row = { ...data, id: makeLocalId(), created_at: new Date().toISOString(), updated_at: new Date().toISOString() };
+        cache.push(row); saveCache(cache);
+        const q = loadQueue(); q.push({ op: 'create', id: row.id, data }); saveQueue(q);
+        return { row, synced: false };
+      }
     },
+
     async updateCustomer(id, data) {
-      const rows = await req(`?id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(data) });
-      return rows[0];
+      const cache = loadCache();
+      const i = cache.findIndex((x) => x.id === id);
+      const merged = { ...cache[i], ...data, updated_at: new Date().toISOString() };
+
+      if (isLocalId(id)) {
+        // Not synced yet — fold the edit into the still-queued create.
+        cache[i] = merged; saveCache(cache);
+        const q = loadQueue();
+        const entry = q.find((e) => e.op === 'create' && e.id === id);
+        if (entry) Object.assign(entry.data, data);
+        saveQueue(q);
+        return { row: merged, synced: false };
+      }
+      try {
+        const rows = await req(`?id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(data) });
+        cache[i] = rows[0]; saveCache(cache);
+        return { row: rows[0], synced: true };
+      } catch {
+        cache[i] = merged; saveCache(cache);
+        const q = loadQueue(); q.push({ op: 'update', id, data }); saveQueue(q);
+        return { row: merged, synced: false };
+      }
     },
+
     async deleteCustomer(id) {
-      await req(`?id=eq.${id}`, { method: 'DELETE' });
+      saveCache(loadCache().filter((x) => x.id !== id));
+      if (isLocalId(id)) {
+        saveQueue(loadQueue().filter((e) => e.id !== id));
+        return { synced: false };
+      }
+      try {
+        await req(`?id=eq.${id}`, { method: 'DELETE' });
+        return { synced: true };
+      } catch {
+        const q = loadQueue(); q.push({ op: 'delete', id }); saveQueue(q);
+        return { synced: false };
+      }
+    },
+
+    /** Flushes the pending queue, then refreshes from the server. Safe to call often. */
+    async sync() {
+      const queue = loadQueue();
+      const remaining = [];
+      for (const entry of queue) {
+        try {
+          if (entry.op === 'create') {
+            const rows = await req('', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify([entry.data]) });
+            const serverRow = rows[0];
+            const cache = loadCache();
+            const i = cache.findIndex((x) => x.id === entry.id);
+            if (i >= 0) cache[i] = serverRow;
+            saveCache(cache);
+          } else if (entry.op === 'update') {
+            await req(`?id=eq.${entry.id}`, { method: 'PATCH', body: JSON.stringify(entry.data) });
+          } else if (entry.op === 'delete') {
+            await req(`?id=eq.${entry.id}`, { method: 'DELETE' });
+          }
+        } catch {
+          remaining.push(entry); // keep it (and everything after) for next time
+          saveQueue([...remaining, ...queue.slice(queue.indexOf(entry) + 1)]);
+          return false;
+        }
+      }
+      saveQueue(remaining);
+      await api.refresh();
+      return true;
     },
   };
 })();
@@ -292,24 +401,41 @@ const intl = p => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith
 const initials = n => String(n || '?').trim().split(/\s+/).slice(0, 2).map(w => w[0]).join('').toUpperCase();
 const byId = id => db.find(x => x.id === id);
 function toast(msg, icon = 'circle-check') { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<i data-lucide="${icon}"></i><span>${esc(msg)}</span>`; document.body.appendChild(t); icons(); setTimeout(() => t.remove(), 2400); }
-async function guard(fn, btn) {
-  if (btn) btn.disabled = true;
-  try { return await fn(); }
-  catch (e) { toast(e.message || 'Something went wrong. Try again.', 'triangle-alert'); throw e; }
-  finally { if (btn) btn.disabled = false; }
-}
 
 /* ---------- Access gate ---------- */
 function showGate() {
   $('#gateView').classList.remove('hidden'); $('#appView').classList.add('hidden');
   icons(); setTimeout(() => $('#gateCode').focus(), 50);
 }
-async function showApp() {
+function showApp() {
   $('#gateView').classList.add('hidden'); $('#appView').classList.remove('hidden');
-  $('#list').innerHTML = '<div class="loading"><i data-lucide="loader-circle" class="spin"></i>Loading customers…</div>'; icons();
-  try { db = await guard(() => api.listCustomers()); } catch { db = []; }
+  db = api.loadLocal();
   render();
+  trySync();
 }
+
+/* ---------- Online / offline ---------- */
+let syncing = false;
+function updateNetStatus() {
+  const el = $('#netStatus'), pending = queueCount();
+  const offline = !navigator.onLine;
+  el.classList.toggle('offline', offline);
+  $('#netText').textContent = offline
+    ? (pending ? `Offline · ${pending} to sync` : 'Offline')
+    : (pending ? `Syncing ${pending}…` : 'Online');
+}
+async function trySync() {
+  if (syncing || !navigator.onLine) { updateNetStatus(); return; }
+  syncing = true; updateNetStatus();
+  try {
+    const ok = await api.sync();
+    if (ok) { db = api.loadLocal(); render(); }
+  } catch {}
+  syncing = false; updateNetStatus();
+}
+window.addEventListener('online', trySync);
+window.addEventListener('offline', updateNetStatus);
+setInterval(trySync, 20000);
 $('#gateForm').onsubmit = e => {
   e.preventDefault();
   const code = $('#gateCode').value.trim();
@@ -406,8 +532,11 @@ document.addEventListener('click', async e => {
   if (t.dataset.del) {
     const c = byId(t.dataset.del);
     if (!confirm(`Remove ${c.name}? This can't be undone.`)) return;
-    try { await guard(() => api.deleteCustomer(c.id), t); } catch { return; }
-    db = db.filter(x => x.id !== c.id); $('#detailDlg').close(); render(); toast('Customer removed', 'trash-2');
+    t.disabled = true;
+    const { synced } = await api.deleteCustomer(c.id);
+    db = db.filter(x => x.id !== c.id); $('#detailDlg').close(); render();
+    toast(synced ? 'Customer removed' : 'Removed · will sync when back online', 'trash-2');
+    updateNetStatus();
   }
 });
 $('#q').oninput = render;
@@ -440,11 +569,15 @@ $('#custForm').onsubmit = async e => {
     const dup = db.find(x => intl(x.phone) === intl(d.phone));
     if (dup && !confirm(`${dup.name} already has this phone number. Add as a new customer anyway?`)) return;
   }
-  let c; try { c = await guard(() => editId ? api.updateCustomer(editId, d) : api.createCustomer(d), $('#custSave')); } catch { return; }
+  const btn = $('#custSave'); btn.disabled = true;
+  const { row: c, synced } = await (editId ? api.updateCustomer(editId, d) : api.createCustomer(d));
+  btn.disabled = false;
   const i = db.findIndex(x => x.id === c.id); i >= 0 ? db[i] = c : db.push(c);
   $('#custDlg').close();
-  if (!editId) { render(); toast('Customer added'); }
-  else { render(); toast('Changes saved'); openDetail(c.id); }
+  const msg = (what) => synced ? what : `${what} · will sync when back online`;
+  if (!editId) { render(); toast(msg('Customer added')); }
+  else { render(); toast(msg('Changes saved')); openDetail(c.id); }
+  updateNetStatus();
 };
 
 /* ---------- Export ---------- */
@@ -459,8 +592,15 @@ $('#exportBtn').onclick = () => {
   toast('Spreadsheet downloaded', 'download');
 };
 
-// Refresh the greeting if the page is left open overnight
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#appView').classList.contains('hidden')) render(); });
+// Refresh the greeting (and retry any pending sync) if the page is left open overnight
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden || $('#appView').classList.contains('hidden')) return;
+  render(); trySync();
+});
+
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('/staff/sw.js').catch(() => {}));
+}
 
 (() => {
   icons();
