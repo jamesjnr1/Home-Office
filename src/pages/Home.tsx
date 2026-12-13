@@ -34,16 +34,14 @@ export default function Home() {
 
   return (
     <div className="page-enter">
-      {/* ===== HERO — full photo on top, uncovered; info in a plain row beneath it ===== */}
+      {/* ===== HERO — the whole photo shown as-is (no cropping), info beneath it ===== */}
       <section id="home" className="w-full">
-        <div className="relative h-[42vh] min-h-[280px] w-full overflow-hidden sm:h-[50vh]">
-          <img
-            src="/images/hero-building.jpg"
-            alt="The Home-Office Pharmacy & Clinic building at Buduburam Estate Junction"
-            className="absolute inset-0 h-full w-full object-cover object-[50%_32%]"
-            loading="eager"
-          />
-        </div>
+        <img
+          src="/images/hero-building.jpg"
+          alt="The Home-Office Pharmacy & Clinic building at Buduburam Estate Junction"
+          className="h-auto w-full"
+          loading="eager"
+        />
 
         <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
           <div className="max-w-xl">
