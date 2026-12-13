@@ -34,48 +34,24 @@ export default function Home() {
 
   return (
     <div className="page-enter">
-      {/* ===== HERO — full-bleed photo, text on the right with a right-to-left gradient ===== */}
-      <section id="home" className="relative flex min-h-screen w-full flex-col justify-end overflow-hidden pb-16 pt-32 sm:pb-20">
+      {/* ===== HERO — full photo, fully visible; just a small card bottom-right ===== */}
+      <section id="home" className="relative h-[85vh] min-h-[560px] w-full overflow-hidden sm:h-screen">
         <img
           src="/images/hero-building.jpg"
           alt="The Home-Office Pharmacy & Clinic building at Buduburam Estate Junction"
-          className="absolute inset-0 h-full w-full object-cover object-[18%_50%] lg:object-center"
+          className="absolute inset-0 h-full w-full object-cover object-[50%_32%]"
           loading="eager"
         />
-        <div className="absolute inset-0 bg-gradient-to-l from-ink-950/95 via-ink-950/60 to-ink-950/10" />
-        <div className="absolute inset-0 bg-gradient-to-t from-ink-950/80 via-transparent to-transparent" />
-
-        <div className="relative mx-auto w-full max-w-7xl px-5 sm:px-8">
-          <div className="ml-auto max-w-2xl text-right">
-            <h1 className="text-balance font-display text-3xl font-bold leading-[1.2] tracking-tight text-white sm:text-4xl lg:text-5xl">
-              Our Care &amp; Medicines are Channels of God&rsquo;s Healing
-            </h1>
-            <p className="ml-auto mt-6 max-w-2xl text-lg leading-relaxed text-white/85 sm:text-xl">
-              {business.description}
-            </p>
-            <div className="mt-10 flex flex-wrap items-center justify-end gap-4">
-              <Link
-                to="/book"
-                className="flex items-center justify-center gap-2 rounded-full bg-brand-600 px-7 py-3.5 text-base font-semibold text-white transition-colors duration-300 hover:bg-brand-700"
-              >
-                Book an Appointment
-              </Link>
-              <Link
-                to="/shop"
-                className="flex items-center justify-center gap-2 rounded-full border border-white/40 bg-white/10 px-7 py-3.5 text-base font-semibold text-white backdrop-blur-sm transition-colors duration-300 hover:bg-white/20"
-              >
-                Browse Medicines
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-            <a
-              href={`tel:${business.phoneTel}`}
-              className="mt-6 inline-block text-sm font-medium text-white/80 hover:text-white"
-            >
-              <Phone className="mr-2 inline h-4 w-4 align-[-2px]" />
-              Or call <span className="whitespace-nowrap">{business.phoneDisplay}</span> to talk to a pharmacist
-            </a>
-          </div>
+        <div className="absolute bottom-6 right-5 max-w-[15rem] rounded-2xl bg-ink-950/70 p-5 text-right backdrop-blur-md sm:bottom-10 sm:right-8 sm:max-w-xs sm:p-6">
+          <h1 className="text-balance font-display text-lg font-bold leading-snug text-white sm:text-xl">
+            Our Care &amp; Medicines are Channels of God&rsquo;s Healing
+          </h1>
+          <Link
+            to="/book"
+            className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-300 hover:bg-brand-700"
+          >
+            Book an Appointment
+          </Link>
         </div>
       </section>
 
