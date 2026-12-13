@@ -16,7 +16,7 @@
 :root{
   --blue:#198FCC; --blue-dark:#1576A8; --navy:#285679; --tint:#EBF4F9;
   --ink:#0F172A; --body:#334155; --mute:#64748B; --line:#E2E8F0; --bg:#F8FAFC;
-  --red:#DC2626; --red-bg:#FEF2F2; --wa:#1FA855;
+  --red:#DC2626; --red-bg:#FEF2F2;
   --head:"Plus Jakarta Sans",Poppins,system-ui,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -33,12 +33,8 @@ button:active,a.btn:active{transform:scale(.97)}
 button:disabled{opacity:.6;cursor:default}
 .primary{background:var(--blue);color:#fff}
 .primary:hover{background:var(--blue-dark)}
-.soft{background:var(--tint);color:var(--blue-dark)}
-.soft:hover{background:#DCEDF7}
 .plain{background:#fff;color:var(--body);border:1px solid var(--line)}
 .plain:hover{background:var(--bg)}
-.wa{background:var(--wa);color:#fff}
-.wa:hover{background:#178f47}
 .text{color:var(--mute);padding:8px 10px;font-weight:500;border-radius:10px}
 .text:hover{color:var(--ink);background:var(--bg)}
 .text.red{color:var(--red)}
@@ -142,9 +138,6 @@ details .inner{display:grid;gap:14px}
 .dhead .ini{width:52px;height:52px;border-radius:50%}
 .dhead h2{font-size:20px}
 .dhead .ph{color:var(--mute)}
-.dact{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.dact>*{flex-direction:column;gap:4px;border-radius:16px;padding:12px 6px;font-size:12px}
-.dact svg.lucide{width:20px;height:20px}
 .alertbox{display:flex;gap:10px;align-items:flex-start;background:var(--red-bg);color:var(--red);border-radius:14px;padding:12px 14px;font-size:14px}
 .alertbox b{display:block}
 .info{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:16px;overflow:hidden}
@@ -404,17 +397,25 @@ const intl = p => { let d = String(p || '').replace(/\D/g, ''); if (d.startsWith
    text initials. Hairstyle (not colour) tells male from female; a plain
    neutral style is used when gender isn't recorded. */
 const AVATAR_SKIN = '#F0C6A0', AVATAR_NECK = '#DDAD83';
-function avatarSvg(hair) {
+function avatarSvg(hairBehind, hairFront) {
   return `<svg viewBox="0 0 100 100" aria-hidden="true">
+    ${hairBehind || ''}
     <path d="M18 100c0-23 14-36 32-36s32 13 32 36z" fill="var(--blue)"/>
     <rect x="42" y="54" width="16" height="16" fill="${AVATAR_NECK}"/>
     <circle cx="50" cy="41" r="19" fill="${AVATAR_SKIN}"/>
-    ${hair}
+    ${hairFront || ''}
   </svg>`;
 }
-const AVATAR_MALE = avatarSvg('<path d="M31 38c0-13 8-23 19-23s19 10 19 23c-1-4-4-7-7-6-3-5-10-6-15-2-4-3-9-1-11 2-2-1-4 1-5 6z" fill="var(--navy)"/>');
-const AVATAR_FEMALE = avatarSvg('<path d="M19 95c-2-30 8-55 31-55s33 25 31 55h-9c2-22-3-40-22-40s-24 18-22 40z" fill="var(--navy)"/><path d="M31 37c0-12 8-21 19-21s19 9 19 21c-1-4-4-6-7-5-3-5-10-6-15-2-4-3-9-1-11 2-2-1-4 1-5 5z" fill="var(--navy)"/>');
-const AVATAR_NEUTRAL = avatarSvg('<path d="M31 38c0-13 8-23 19-23s19 10 19 23c0-3-2-5-4-5-2-3-7-4-11-2-4-2-9-1-12 1-3-1-5 1-6 3-2 1-3 2-5 3z" fill="var(--navy)"/>');
+const AVATAR_MALE = avatarSvg('', '<path d="M31 38c0-13 8-23 19-23s19 10 19 23c-1-4-4-7-7-6-3-5-10-6-15-2-4-3-9-1-11 2-2-1-4 1-5 6z" fill="var(--navy)"/>');
+// Long hair drawn as one solid mass BEHIND the face/shoulders, so it
+// frames the face and flows down past the shoulders on both sides —
+// the shoulders shape (drawn after) cuts the visible notch at the
+// bottom centre, like a collar showing through.
+const AVATAR_FEMALE = avatarSvg(
+  '<ellipse cx="50" cy="47" rx="30" ry="45" fill="var(--navy)"/>',
+  '<path d="M32 33c3-10 10-17 18-17s15 7 18 17c-6-5-12-7-18-5-6-2-12 0-18 5z" fill="var(--navy)"/>'
+);
+const AVATAR_NEUTRAL = avatarSvg('', '<path d="M31 38c0-13 8-23 19-23s19 10 19 23c0-3-2-5-4-5-2-3-7-4-11-2-4-2-9-1-12 1-3-1-5 1-6 3-2 1-3 2-5 3z" fill="var(--navy)"/>');
 const avatarFor = g => g === 'Male' ? AVATAR_MALE : g === 'Female' ? AVATAR_FEMALE : AVATAR_NEUTRAL;
 const byId = id => db.find(x => x.id === id);
 function toast(msg, icon = 'circle-check') { const t = document.createElement('div'); t.className = 'toast'; t.innerHTML = `<i data-lucide="${icon}"></i><span>${esc(msg)}</span>`; document.body.appendChild(t); icons(); setTimeout(() => t.remove(), 2400); }
@@ -509,7 +510,6 @@ function peopleList(rows) {
 function openDetail(id) {
   const c = byId(id); if (!c) return;
   detailId = id;
-  const ph = intl(c.phone);
   const row = (ic, label, val, wide) => val ? `<div class="${wide ? 'wide' : ''}"><i data-lucide="${ic}"></i><div><small>${label}</small><span>${esc(val)}</span></div></div>` : '';
   const info = [
     row('package', 'Medicine / service', c.service),
@@ -526,11 +526,6 @@ function openDetail(id) {
   $('#detailBody').innerHTML = `
     <div class="shead" style="margin-bottom:-6px"><span style="flex:1"></span><button type="button" class="iconbtn" data-close aria-label="Close"><i data-lucide="x"></i></button></div>
     <div class="dhead"><div class="ini">${avatarFor(c.gender)}</div><div><h2>${esc(c.name)}</h2><div class="ph">${esc(c.phone)}</div></div></div>
-    <div class="dact">
-      <a class="btn soft" href="tel:+${ph}"><i data-lucide="phone"></i>Call</a>
-      <a class="btn wa" href="https://wa.me/${ph}" target="_blank" rel="noopener"><i data-lucide="message-circle"></i>WhatsApp</a>
-      <a class="btn soft" href="sms:+${ph}"><i data-lucide="message-square"></i>SMS</a>
-    </div>
     ${c.allergies ? `<div class="alertbox"><i data-lucide="triangle-alert"></i><div><b>Allergies</b>${esc(c.allergies)}</div></div>` : ''}
     ${info ? `<div class="info">${info}</div>` : '<div class="muted">No further details added yet.</div>'}
     <div class="dfoot">
