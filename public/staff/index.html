@@ -549,6 +549,7 @@ document.addEventListener('click', async e => {
     db = db.filter(x => x.id !== c.id); $('#detailDlg').close(); render();
     toast(synced ? 'Customer removed' : 'Removed · will sync when back online', 'trash-2');
     updateNetStatus();
+    if (!synced) setTimeout(trySync, 1500); // in case that was just a brief blip
   }
 });
 $('#q').oninput = render;
@@ -590,6 +591,7 @@ $('#custForm').onsubmit = async e => {
   if (!editId) { render(); toast(msg('Customer added')); }
   else { render(); toast(msg('Changes saved')); openDetail(c.id); }
   updateNetStatus();
+  if (!synced) setTimeout(trySync, 1500); // in case that was just a brief blip
 };
 
 /* ---------- Export ---------- */
@@ -611,6 +613,15 @@ document.addEventListener('visibilitychange', () => {
 });
 
 if ('serviceWorker' in navigator) {
+  // A new deployed version takes over an already-open tab silently — reload
+  // once so it actually starts running the new code (and stops silently
+  // failing to sync against a since-changed server schema, for instance).
+  let swRefreshed = false;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (swRefreshed) return;
+    swRefreshed = true;
+    window.location.reload();
+  });
   window.addEventListener('load', () => navigator.serviceWorker.register('/staff/sw.js').catch(() => {}));
 }
 
