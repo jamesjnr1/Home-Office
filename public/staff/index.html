@@ -356,6 +356,9 @@ const api = (() => {
       const remaining = [];
       for (const entry of queue) {
         try {
+          // Defensive: sanitize entries queued before the visit_date fix below,
+          // so an already-stuck item can still succeed once this code is live.
+          if (entry.data && 'visit_date' in entry.data) entry.data.visit_date = entry.data.visit_date || null;
           if (entry.op === 'create') {
             const rows = await req('', { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify([entry.data]) });
             const serverRow = rows[0];
@@ -586,6 +589,7 @@ $('#custForm').onsubmit = async e => {
   if (!d.name) return f.name.focus();
   if (intl(d.phone).length < 10) { toast('Please enter a full phone number', 'triangle-alert'); return f.phone.focus(); }
   d.age = d.age ? Number(d.age) : null;
+  d.visit_date = d.visit_date || null; // Postgres' date column rejects '' — it needs null
   if (!editId) {
     const dup = db.find(x => intl(x.phone) === intl(d.phone));
     if (dup && !confirm(`${dup.name} already has this phone number. Add as a new customer anyway?`)) return;
