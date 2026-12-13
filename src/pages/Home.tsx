@@ -34,24 +34,41 @@ export default function Home() {
 
   return (
     <div className="page-enter">
-      {/* ===== HERO — full photo, fully visible; just a small card bottom-right ===== */}
-      <section id="home" className="relative h-[85vh] min-h-[560px] w-full overflow-hidden sm:h-screen">
-        <img
-          src="/images/hero-building.jpg"
-          alt="The Home-Office Pharmacy & Clinic building at Buduburam Estate Junction"
-          className="absolute inset-0 h-full w-full object-cover object-[50%_32%]"
-          loading="eager"
-        />
-        <div className="absolute bottom-6 right-5 max-w-[15rem] rounded-2xl bg-ink-950/70 p-5 text-right backdrop-blur-md sm:bottom-10 sm:right-8 sm:max-w-xs sm:p-6">
-          <h1 className="text-balance font-display text-lg font-bold leading-snug text-white sm:text-xl">
-            Our Care &amp; Medicines are Channels of God&rsquo;s Healing
-          </h1>
-          <Link
-            to="/book"
-            className="mt-4 inline-flex items-center justify-center gap-2 rounded-full bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors duration-300 hover:bg-brand-700"
-          >
-            Book an Appointment
-          </Link>
+      {/* ===== HERO — full photo on top, uncovered; info in a plain row beneath it ===== */}
+      <section id="home" className="w-full">
+        <div className="relative h-[42vh] min-h-[280px] w-full overflow-hidden sm:h-[50vh]">
+          <img
+            src="/images/hero-building.jpg"
+            alt="The Home-Office Pharmacy & Clinic building at Buduburam Estate Junction"
+            className="absolute inset-0 h-full w-full object-cover object-[50%_32%]"
+            loading="eager"
+          />
+        </div>
+
+        <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16">
+          <div className="max-w-xl">
+            <h1 className="text-balance font-display text-3xl font-bold leading-[1.15] tracking-tight text-ink-900 sm:text-4xl lg:text-5xl">
+              Our Care &amp; Medicines are Channels of God&rsquo;s Healing
+            </h1>
+            <p className="mt-5 text-base leading-relaxed text-ink-500 sm:text-lg">
+              Quality medicines, counselling and clinical care in Buduburam Estate Junction.
+            </p>
+            <div className="mt-6 flex flex-wrap items-center gap-3">
+              <Link
+                to="/book"
+                className="flex items-center justify-center gap-2 rounded-full bg-brand-600 px-6 py-3 text-sm font-semibold text-white transition-colors duration-300 hover:bg-brand-700"
+              >
+                Book an Appointment
+              </Link>
+              <Link
+                to="/shop"
+                className="flex items-center justify-center gap-2 rounded-full border-2 border-ink-200 px-6 py-3 text-sm font-semibold text-ink-700 transition-colors hover:border-brand-300 hover:text-brand-700"
+              >
+                Browse Medicines
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
         </div>
       </section>
 
