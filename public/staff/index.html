@@ -177,7 +177,7 @@ details .inner{display:grid;gap:14px}
       <img class="hlogo" src="/logo-lockup.png" alt="Home-Office Pharmacy &amp; Clinic">
       <div class="hdiv"></div>
       <div class="happ">Customer Directory<small>Staff only</small></div>
-      <span class="netstatus" id="netStatus"><span class="dot"></span><span id="netText">Online</span></span>
+      <button class="netstatus" id="netStatus" title="Tap to retry now"><span class="dot"></span><span id="netText">Online</span></button>
       <button class="iconbtn" id="exportBtn" aria-label="Download as spreadsheet" title="Download as spreadsheet"><i data-lucide="download"></i></button>
     </div>
   </header>
@@ -454,6 +454,14 @@ async function trySync() {
 window.addEventListener('online', trySync);
 window.addEventListener('offline', updateNetStatus);
 setInterval(trySync, 20000);
+$('#netStatus').onclick = async () => {
+  const before = queueCount();
+  if (!before) { toast(navigator.onLine ? 'Already up to date' : 'Offline — nothing pending'); return; }
+  await trySync();
+  const after = queueCount();
+  if (after === 0) toast('Synced!');
+  else toast(`Still can't reach the server · ${after} pending`, 'triangle-alert');
+};
 $('#gateForm').onsubmit = e => {
   e.preventDefault();
   const code = $('#gateCode').value.trim();
