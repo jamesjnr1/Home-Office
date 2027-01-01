@@ -34,38 +34,41 @@ export default function Home() {
 
   return (
     <div className="page-enter">
-      {/* ===== HERO — full photo, dark fade from the bottom-left, info on top of it there ===== */}
-      <section id="home" className="relative w-full overflow-hidden">
+      {/* ===== HERO — capped height so the text is visible without scrolling;
+           text column lines up with the same container every section below uses ===== */}
+      <section id="home" className="relative h-[58vh] min-h-[400px] w-full overflow-hidden sm:h-[62vh]">
         <img
           src="/images/hero-building.jpg"
           alt="The Home-Office Pharmacy & Clinic building at Buduburam Estate Junction"
-          className="h-auto w-full"
+          className="absolute inset-0 h-full w-full object-cover object-[50%_35%]"
           loading="eager"
         />
         <div className="absolute inset-0 bg-gradient-to-tr from-ink-950/85 via-ink-950/35 to-transparent" />
 
-        <div className="absolute inset-x-0 bottom-0 p-4 sm:p-10 lg:p-14">
-          <div className="max-w-md">
-            <h1 className="text-balance font-display text-lg font-bold leading-[1.15] tracking-tight text-white sm:text-3xl lg:text-4xl">
-              Our Care &amp; Medicines are Channels of God&rsquo;s Healing
-            </h1>
-            <p className="mt-1.5 hidden text-sm leading-relaxed text-white/85 sm:block sm:text-base">
-              Quality medicines, counselling and clinical care in Buduburam Estate Junction.
-            </p>
-            <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-5 sm:gap-3">
-              <Link
-                to="/book"
-                className="flex items-center justify-center gap-2 rounded-full bg-brand-600 px-4 py-2 text-xs font-semibold text-white transition-colors duration-300 hover:bg-brand-700 sm:px-5 sm:py-2.5 sm:text-sm"
-              >
-                Book an Appointment
-              </Link>
-              <Link
-                to="/shop"
-                className="flex items-center justify-center gap-2 rounded-full border-2 border-white/50 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/10 sm:px-5 sm:py-2.5 sm:text-sm"
-              >
-                Browse Medicines
-                <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-              </Link>
+        <div className="absolute inset-x-0 bottom-0 pb-5 sm:pb-10 lg:pb-14">
+          <div className="mx-auto max-w-7xl px-5 sm:px-8">
+            <div className="max-w-md">
+              <h1 className="text-balance font-display text-lg font-bold leading-[1.15] tracking-tight text-white sm:text-3xl lg:text-4xl">
+                Our Care &amp; Medicines are Channels of God&rsquo;s Healing
+              </h1>
+              <p className="mt-1.5 hidden text-sm leading-relaxed text-white/85 sm:block sm:text-base">
+                Quality medicines, counselling and clinical care in Buduburam Estate Junction.
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-5 sm:gap-3">
+                <Link
+                  to="/book"
+                  className="flex items-center justify-center gap-2 rounded-full bg-brand-600 px-4 py-2 text-xs font-semibold text-white transition-colors duration-300 hover:bg-brand-700 sm:px-5 sm:py-2.5 sm:text-sm"
+                >
+                  Book an Appointment
+                </Link>
+                <Link
+                  to="/shop"
+                  className="flex items-center justify-center gap-2 rounded-full border-2 border-white/50 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-white/10 sm:px-5 sm:py-2.5 sm:text-sm"
+                >
+                  Browse Medicines
+                  <ArrowRight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                </Link>
+              </div>
             </div>
           </div>
         </div>
