@@ -34,9 +34,10 @@ export default function Home() {
 
   return (
     <div className="page-enter">
-      {/* ===== HERO — capped height so the text is visible without scrolling;
-           text column lines up with the same container every section below uses ===== */}
-      <section id="home" className="relative h-[58vh] min-h-[400px] w-full overflow-hidden sm:h-[62vh]">
+      {/* ===== HERO — fills exactly one screen's height (ends right where the
+           viewport ends, whatever the device); text column lines up with the
+           same container every section below uses ===== */}
+      <section id="home" className="relative h-dvh w-full overflow-hidden">
         <img
           src="/images/hero-building.jpg"
           alt="The Home-Office Pharmacy & Clinic building at Buduburam Estate Junction"
