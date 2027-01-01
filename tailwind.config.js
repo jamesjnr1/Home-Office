@@ -5,7 +5,7 @@ export default {
     extend: {
       fontFamily: {
         sans: ['Poppins', 'system-ui', 'sans-serif'],
-        display: ['"Plus Jakarta Sans"', 'Poppins', 'system-ui', 'sans-serif'],
+        display: ['"Luxe Uno"', '"Plus Jakarta Sans"', 'Poppins', 'system-ui', 'sans-serif'],
         tagline: ['"Playfair Display"', 'Georgia', 'serif'],
       },
       colors: {

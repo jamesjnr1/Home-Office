@@ -2,6 +2,37 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Luxe Uno — self-hosted (purchased font, not on Google Fonts). Used for
+   headings in place of Plus Jakarta Sans, which stays loaded as a fallback. */
+@font-face {
+  font-family: 'Luxe Uno';
+  src: url('/fonts/luxeuno-regular.woff2') format('woff2');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Luxe Uno';
+  src: url('/fonts/luxeuno-semibold.woff2') format('woff2');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Luxe Uno';
+  src: url('/fonts/luxeuno-bold.woff2') format('woff2');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Luxe Uno';
+  src: url('/fonts/luxeuno-heavy.woff2') format('woff2');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
 @layer base {
   /* Larger type across the whole site (every Tailwind size is in rem,
      so this scales text, spacing and buttons together): 17px on phones
